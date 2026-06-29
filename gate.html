@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aim to Crack</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #1a73e8;
+    --blue-light: #e8f0fe;
+    --blue-mid: #4285f4;
+    --green: #188038;
+    --green-light: #e6f4ea;
+    --orange: #ea8600;
+    --orange-light: #fef3e2;
+    --red: #d93025;
+    --red-light: #fce8e6;
+    --purple: #6200ea;
+    --purple-light: #ede7f6;
+    --teal: #007b5e;
+    --teal-light: #e0f2f1;
+    --bg: #f8f9fc;
+    --surface: #ffffff;
+    --border: #e1e4e8;
+    --text: #1f2937;
+    --text-muted: #6b7280;
+    --radius: 10px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+    --nav-h: 60px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    height: var(--nav-h);
+    display: flex; align-items: center;
+    padding: 0 1.5rem;
+    gap: 0.5rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-brand {
+    font-weight: 700; font-size: 1rem;
+    color: var(--blue);
+    white-space: nowrap;
+    margin-right: 1rem;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .nav-brand span { color: var(--text); }
+  .nav-btn {
+    background: none; border: none;
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    color: var(--text-muted);
+    padding: 6px 12px; border-radius: 6px;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-btn:hover { background: var(--blue-light); color: var(--blue); }
+  .nav-btn.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── CONTAINERS ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .section-title {
+    font-size: 1.4rem; font-weight: 700;
+    margin-bottom: 0.4rem; color: var(--text);
+  }
+  .section-sub {
+    color: var(--text-muted); font-size: 14px;
+    margin-bottom: 1.8rem;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.25rem 1.5rem;
+  }
+  .card + .card { margin-top: 1rem; }
+
+  /* ── HOME ── */
+  .hero {
+    background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+    color: white; padding: 3rem 1.5rem 2.5rem;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px; padding: 4px 14px;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.5px; margin-bottom: 1rem;
+  }
+  .hero h1 { font-size: clamp(1.5rem,4vw,2.2rem); font-weight: 700; margin-bottom: 0.75rem; }
+  .hero p { font-size: 15px; opacity: 0.88; max-width: 580px; margin: 0 auto 2rem; }
+  .hero-stats {
+    display: flex; justify-content: center; flex-wrap: wrap;
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px; padding: 0.6rem 1.2rem; text-align: center;
+  }
+  .hero-stat strong { display: block; font-size: 1.3rem; font-weight: 700; }
+  .hero-stat small { font-size: 11px; opacity: 0.8; }
+  .quick-nav {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;
+  }
+  .qnav-btn {
+    background: rgba(255,255,255,0.15);
+    border: 1.5px solid rgba(255,255,255,0.35);
+    color: white; font-family: inherit; font-size: 13px; font-weight: 500;
+    padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .qnav-btn:hover { background: rgba(255,255,255,0.28); }
+
+  /* countdown */
+  .countdown-card {
+    background: var(--surface);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 1.25rem 1.5rem;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 1rem;
+    margin: 1.5rem 1.5rem 0;
+  }
+  .countdown-label { font-weight: 600; font-size: 14px; color: var(--text-muted); flex: 1; min-width: 160px; }
+  .countdown-blocks { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .cdown-unit {
+    text-align: center; min-width: 56px;
+    background: var(--blue-light); border-radius: 8px; padding: 8px 12px;
+  }
+  .cdown-unit strong { display: block; font-size: 1.5rem; font-weight: 700; color: var(--blue); line-height: 1; }
+  .cdown-unit small { font-size: 10px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; }
+
+  /* motivational */
+  .quote-card {
+    margin: 1.5rem 1.5rem 0;
+    background: linear-gradient(135deg, #e8f0fe, #ede7f6);
+    border-radius: var(--radius); padding: 1.25rem 1.5rem;
+    border-left: 4px solid var(--blue);
+  }
+  .quote-card blockquote {
+    font-family: 'Merriweather', serif;
+    font-size: 1rem; color: #374151;
+    font-style: italic; margin-bottom: 0.5rem;
+  }
+  .quote-card cite { font-size: 12px; color: var(--text-muted); font-style: normal; }
+
+  /* home grid */
+  .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-top: 0; }
+  .home-feature-card {
+    background: var(--surface);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 1.25rem; cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    border-top: 3px solid transparent;
+  }
+  .home-feature-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .home-feature-card.c-blue { border-top-color: var(--blue); }
+  .home-feature-card.c-green { border-top-color: var(--green); }
+  .home-feature-card.c-orange { border-top-color: var(--orange); }
+  .home-feature-card.c-purple { border-top-color: var(--purple); }
+  .home-feature-card.c-teal { border-top-color: var(--teal); }
+  .hfc-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 0.75rem;
+  }
+  .hfc-icon.c-blue { background: var(--blue-light); }
+  .hfc-icon.c-green { background: var(--green-light); }
+  .hfc-icon.c-orange { background: var(--orange-light); }
+  .hfc-icon.c-purple { background: var(--purple-light); }
+  .hfc-icon.c-teal { background: var(--teal-light); }
+  .hfc-title { font-weight: 600; font-size: 15px; margin-bottom: 0.25rem; }
+  .hfc-desc { font-size: 13px; color: var(--text-muted); }
+
+  /* ── SYLLABUS ── */
+  .subject-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden; margin-bottom: 0.85rem;
+  }
+  .subject-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.25rem; cursor: pointer;
+    user-select: none;
+    transition: background 0.12s;
+  }
+  .subject-header:hover { background: #f5f7ff; }
+  .subj-left { display: flex; align-items: center; gap: 12px; }
+  .subj-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .subj-name { font-weight: 600; font-size: 15px; }
+  .subj-count { font-size: 12px; color: var(--text-muted); }
+  .subj-chevron { font-size: 18px; color: var(--text-muted); transition: transform 0.2s; }
+  .subject-card.open .subj-chevron { transform: rotate(180deg); }
+  .subject-body {
+    display: none; padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .subject-card.open .subject-body { display: block; }
+  .topic-list { list-style: none; padding-top: 0.75rem; }
+  .topic-list li {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 5px 0; font-size: 14px; color: #374151;
+    border-bottom: 1px dashed #f0f0f0;
+  }
+  .topic-list li:last-child { border-bottom: none; }
+  .topic-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+
+  /* ── EXAM PATTERN ── */
+  .ep-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .ep-stat {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 1.1rem 1rem; text-align: center;
+  }
+  .ep-stat-val { font-size: 1.8rem; font-weight: 700; color: var(--blue); line-height: 1; }
+  .ep-stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .chart-wrap { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.5rem; }
+  .chart-wrap h3 { font-size: 15px; font-weight: 600; margin-bottom: 1rem; }
+  .chart-container { max-width: 400px; margin: 0 auto; }
+  .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1rem; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .section-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 500px) { .section-grid { grid-template-columns: 1fr; } }
+
+  /* ── MARKING SCHEME ── */
+  .ms-rule {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .ms-rule h3 { font-size: 15px; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px; }
+  .ms-rule p { font-size: 14px; color: #374151; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-red { background: var(--red-light); color: var(--red); }
+  .badge-orange { background: var(--orange-light); color: var(--orange); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: var(--blue-light); color: var(--blue); font-weight: 600; padding: 10px 14px; text-align: left; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #f9fafc; }
+
+  /* ── SUBJECT SELECTION ── */
+  .subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.85rem; margin-bottom: 1.5rem; }
+  .subj-select-card {
+    border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 1rem; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    background: var(--surface);
+  }
+  .subj-select-card.selected {
+    border-color: var(--blue); background: var(--blue-light);
+  }
+  .subj-select-card .ss-icon { font-size: 22px; margin-bottom: 6px; }
+  .subj-select-card .ss-name { font-weight: 600; font-size: 14px; }
+  .subj-select-card .ss-marks { font-size: 12px; color: var(--text-muted); }
+  .generate-btn {
+    background: var(--blue); color: white;
+    border: none; font-family: inherit; font-size: 15px; font-weight: 600;
+    padding: 12px 28px; border-radius: var(--radius);
+    cursor: pointer; transition: background 0.15s;
+    display: block; margin: 0 auto;
+  }
+  .generate-btn:hover { background: #1557b0; }
+  .study-plan { display: none; margin-top: 2rem; }
+  .study-plan.visible { display: block; }
+  .plan-week {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 1.25rem; margin-bottom: 1rem;
+  }
+  .plan-week-title { font-weight: 700; font-size: 15px; margin-bottom: 0.75rem; color: var(--blue); }
+  .plan-day { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 14px; }
+  .plan-day strong { min-width: 48px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
+
+  /* ── NOTES ── */
+  .notes-subjects { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+  .note-subj-btn {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 7px 14px; font-family: inherit;
+    font-size: 13px; font-weight: 500; color: var(--text-muted);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .note-subj-btn.active { background: var(--blue); border-color: var(--blue); color: white; }
+  .notes-area {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 1.25rem;
+  }
+  .notes-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+  .notes-title-area input {
+    font-family: inherit; font-size: 16px; font-weight: 600;
+    border: none; outline: none; color: var(--text);
+    background: transparent; width: 100%;
+  }
+  .notes-title-area { flex: 1; min-width: 160px; }
+  .notes-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .notes-btn {
+    background: none; border: 1.5px solid var(--border);
+    border-radius: 7px; padding: 6px 12px; font-family: inherit;
+    font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text);
+    transition: background 0.12s;
+  }
+  .notes-btn:hover { background: var(--bg); }
+  .notes-btn.primary { background: var(--blue); color: white; border-color: var(--blue); }
+  .notes-btn.primary:hover { background: #1557b0; }
+  textarea#note-content {
+    width: 100%; height: 260px; resize: vertical;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font-family: inherit; font-size: 14px;
+    line-height: 1.7; color: var(--text); background: #fafafa;
+    outline: none; transition: border-color 0.15s;
+  }
+  textarea#note-content:focus { border-color: var(--blue); background: white; }
+  .saved-notes { margin-top: 1.25rem; }
+  .saved-note-item {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    background: var(--bg); border-radius: 8px; padding: 0.85rem 1rem;
+    margin-bottom: 0.6rem; gap: 1rem;
+  }
+  .saved-note-item h4 { font-size: 14px; font-weight: 600; }
+  .saved-note-item p { font-size: 12px; color: var(--text-muted); }
+  .note-actions { display: flex; gap: 6px; }
+  .note-icon-btn {
+    background: none; border: 1.5px solid var(--border); border-radius: 6px;
+    padding: 4px 8px; cursor: pointer; font-size: 13px;
+    transition: background 0.12s;
+  }
+  .note-icon-btn:hover { background: var(--surface); }
+  .note-icon-btn.del { border-color: var(--red); color: var(--red); }
+  .save-msg { font-size: 13px; color: var(--green); font-weight: 500; display: none; }
+
+  /* practice links */
+  .pq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .pq-card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 1.1rem;
+  }
+  .pq-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .pq-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+  .pq-link { color: var(--blue); font-size: 13px; font-weight: 500; text-decoration: none; }
+  .pq-link:hover { text-decoration: underline; }
+
+  /* tag pill */
+  .tag { display: inline-block; background: var(--blue-light); color: var(--blue); border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; margin-right: 4px; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 2rem 1rem 2rem; }
+    .container { padding: 1.25rem 1rem; }
+    .ep-stats { grid-template-columns: repeat(2, 1fr); }
+    .subject-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <div class="nav-brand" onclick="showPage('home')">⚡ <span>GATE ENTC</span></div>
+  <button class="nav-btn active" onclick="showPage('home')">🏠 Home</button>
+  <button class="nav-btn" onclick="showPage('syllabus')">📚 Syllabus</button>
+  <button class="nav-btn" onclick="showPage('pattern')">📊 Exam Pattern</button>
+  <button class="nav-btn" onclick="showPage('marking')">✏️ Marking Scheme</button>
+  <button class="nav-btn" onclick="showPage('subjects')">🎯 Subject Selection</button>
+  <button class="nav-btn" onclick="showPage('notes')">📝 Notes</button>
+</nav>
+
+<!-- ══════════════════════════════
+     PAGE: HOME
+══════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <div class="hero">
+    <div class="hero-badge">GATE 2026 — EC Paper</div>
+    <h1>Crack GATE Electronics &amp; Telecommunication</h1>
+    <p>Your complete preparation hub — syllabus, exam pattern, personalised study plans, and smart notes. All in one place.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong>100</strong><small>Total Marks</small></div>
+      <div class="hero-stat"><strong>65</strong><small>Questions</small></div>
+      <div class="hero-stat"><strong>3 hrs</small></div>
+      <div class="hero-stat"><strong>8.7 L+</strong><small>Appeared 2024</small></div>
+    </div>
+    <div class="quick-nav">
+      <button class="qnav-btn" onclick="showPage('syllabus')">📚 Syllabus</button>
+      <button class="qnav-btn" onclick="showPage('pattern')">📊 Exam Pattern</button>
+      <button class="qnav-btn" onclick="showPage('marking')">✏️ Marking Scheme</button>
+      <button class="qnav-btn" onclick="showPage('subjects')">🎯 Subject Selection</button>
+      <button class="qnav-btn" onclick="showPage('notes')">📝 My Notes</button>
+    </div>
+  </div>
+
+  <!-- Countdown -->
+  <div class="countdown-card" id="countdown-card">
+    <div class="countdown-label">⏳ Next GATE 2026 Exam</div>
+    <div class="countdown-blocks">
+      <div class="cdown-unit"><strong id="cd-days">--</strong><small>Days</small></div>
+      <div class="cdown-unit"><strong id="cd-hours">--</strong><small>Hours</small></div>
+      <div class="cdown-unit"><strong id="cd-mins">--</strong><small>Mins</small></div>
+      <div class="cdown-unit"><strong id="cd-secs">--</strong><small>Secs</small></div>
+    </div>
+  </div>
+
+  <!-- Motivational Quote -->
+  <div class="quote-card" id="quote-display" style="margin:1rem 1.5rem 0;">
+    <blockquote id="quote-text"></blockquote>
+    <cite id="quote-author"></cite>
+    <br><button onclick="nextQuote()" style="background:none;border:none;color:var(--blue);font-size:12px;cursor:pointer;margin-top:6px;font-family:inherit;">Next quote ↻</button>
+  </div>
+
+  <!-- Feature cards -->
+  <div class="container" style="padding-top:1.5rem;">
+    <div class="section-title">What's inside</div>
+    <div class="section-sub">Everything you need to prepare efficiently for GATE EC 2026</div>
+    <div class="home-grid">
+      <div class="home-feature-card c-blue" onclick="showPage('syllabus')">
+        <div class="hfc-icon c-blue">📚</div>
+        <div class="hfc-title">Full Syllabus</div>
+        <div class="hfc-desc">Topic-wise expanded syllabus for all 9 subjects with key topics highlighted.</div>
+      </div>
+      <div class="home-feature-card c-green" onclick="showPage('pattern')">
+        <div class="hfc-icon c-green">📊</div>
+        <div class="hfc-title">Exam Pattern</div>
+        <div class="hfc-desc">Visual breakdown of MCQ, MSQ, and NAT question distribution.</div>
+      </div>
+      <div class="home-feature-card c-orange" onclick="showPage('marking')">
+        <div class="hfc-icon c-orange">✏️</div>
+        <div class="hfc-title">Marking Scheme</div>
+        <div class="hfc-desc">Understand positive marks and negative marking to strategise your attempts.</div>
+      </div>
+      <div class="home-feature-card c-purple" onclick="showPage('subjects')">
+        <div class="hfc-icon c-purple">🎯</div>
+        <div class="hfc-title">Subject Selection</div>
+        <div class="hfc-desc">Pick your subjects and get a personalised weekly study plan instantly.</div>
+      </div>
+      <div class="home-feature-card c-teal" onclick="showPage('notes')">
+        <div class="hfc-icon c-teal">📝</div>
+        <div class="hfc-title">Smart Notes</div>
+        <div class="hfc-desc">Write, save, and download your notes per subject as PDF.</div>
+      </div>
+    </div>
+
+    <!-- Practice Links preview -->
+    <div class="section-title" style="margin-top:2rem;">📌 Quick Practice Links</div>
+    <div class="section-sub">Jump straight into past papers and topic-wise questions</div>
+    <div class="pq-grid">
+      <div class="pq-card">
+        <h3>GATE Previous Year Papers</h3>
+        <p>Official EC papers from 2015–2024 with full solutions</p>
+        <a class="pq-link" href="https://gate2024.iisc.ac.in/" target="_blank">→ Visit GATE IISc Portal</a>
+      </div>
+      <div class="pq-card">
+        <h3>NPTEL EC Courses</h3>
+        <p>Free video lectures from IIT professors on all GATE topics</p>
+        <a class="pq-link" href="https://nptel.ac.in/course.html" target="_blank">→ Browse NPTEL Courses</a>
+      </div>
+      <div class="pq-card">
+        <h3>GATE Forum Practice</h3>
+        <p>Topic-wise MCQs and community discussions</p>
+        <a class="pq-link" href="https://gateoverflow.in/" target="_blank">→ GATE Overflow</a>
+      </div>
+      <div class="pq-card">
+        <h3>Virtual Calculator</h3>
+        <p>Practise with the official GATE virtual calculator</p>
+        <a class="pq-link" href="https://gate2025.iisc.ac.in/virtual-calculator.html" target="_blank">→ Open Calculator</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     PAGE: SYLLABUS
+══════════════════════════════ -->
+<div id="page-syllabus" class="page">
+<div class="container">
+  <div class="section-title">📚 GATE ENTC Syllabus</div>
+  <div class="section-sub">Click any subject to expand its topics. GATE EC 2026 covers Engineering Mathematics + 8 core subjects.</div>
+
+  <div id="syllabus-list"></div>
+</div>
+</div>
+
+
+<!-- ══════════════════════════════
+     PAGE: EXAM PATTERN
+══════════════════════════════ -->
+<div id="page-pattern" class="page">
+<div class="container">
+  <div class="section-title">📊 Exam Pattern</div>
+  <div class="section-sub">GATE EC 2026 — 3-hour computer-based test</div>
+
+  <div class="ep-stats">
+    <div class="ep-stat"><div class="ep-stat-val">100</div><div class="ep-stat-label">Total Marks</div></div>
+    <div class="ep-stat"><div class="ep-stat-val">65</div><div class="ep-stat-label">Questions</div></div>
+    <div class="ep-stat"><div class="ep-stat-val">180</div><div class="ep-stat-label">Minutes</div></div>
+    <div class="ep-stat"><div class="ep-stat-val">2</div><div class="ep-stat-label">Sections</div></div>
+  </div>
+
+  <div class="section-grid" style="margin-bottom:1rem;">
+    <div class="card">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:0.75rem;color:var(--blue);">Section 1 — GA</h3>
+      <table>
+        <tr><th>Detail</th><th>Value</th></tr>
+        <tr><td>Questions</td><td>10</td></tr>
+        <tr><td>Marks</td><td>15</td></tr>
+        <tr><td>Type</td><td>MCQ / MSQ</td></tr>
+        <tr><td>Topics</td><td>Verbal + Quantitative</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:0.75rem;color:var(--blue);">Section 2 — EC Core</h3>
+      <table>
+        <tr><th>Detail</th><th>Value</th></tr>
+        <tr><td>Questions</td><td>55</td></tr>
+        <tr><td>Marks</td><td>85</td></tr>
+        <tr><td>Type</td><td>MCQ / MSQ / NAT</td></tr>
+        <tr><td>Topics</td><td>Engg Maths + 8 subjects</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <h3>Question Type Distribution (65 questions)</h3>
+    <div class="chart-container">
+      <canvas id="patternChart" height="280"></canvas>
+    </div>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#1a73e8"></div>MCQ — Multiple Choice (~55%)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#34a853"></div>NAT — Numerical Answer (~30%)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#fbbc04"></div>MSQ — Multi-Select (~15%)</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem;">
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:0.75rem;">📋 Question Type Explained</h3>
+    <table>
+      <tr><th>Type</th><th>Full Form</th><th>How to Answer</th><th>Negative Marking</th></tr>
+      <tr><td><span class="tag">MCQ</span></td><td>Multiple Choice</td><td>One correct option out of 4</td><td>Yes (1/3 or 2/3)</td></tr>
+      <tr><td><span class="tag">MSQ</span></td><td>Multiple Select</td><td>One or more correct options</td><td>No</td></tr>
+      <tr><td><span class="tag">NAT</span></td><td>Numerical Answer Type</td><td>Enter a number (virtual keypad)</td><td>No</td></tr>
+    </table>
+  </div>
+</div>
+</div>
+
+
+<!-- ══════════════════════════════
+     PAGE: MARKING SCHEME
+══════════════════════════════ -->
+<div id="page-marking" class="page">
+<div class="container">
+  <div class="section-title">✏️ Marking Scheme</div>
+  <div class="section-sub">Understand the scoring to decide which questions to attempt first.</div>
+
+  <div class="ms-rule">
+    <h3><span class="badge badge-green">+</span> Positive Marking</h3>
+    <p>You earn <strong>+1</strong> mark for each correct 1-mark question and <strong>+2</strong> marks for each correct 2-mark question. All question types (MCQ, MSQ, NAT) carry positive marks for correct answers.</p>
+  </div>
+
+  <div class="ms-rule">
+    <h3><span class="badge badge-red">−</span> Negative Marking (MCQ only)</h3>
+    <p>For <strong>wrong MCQ answers</strong>: 1-mark questions → <strong>−⅓ mark</strong>; 2-mark questions → <strong>−⅔ mark</strong>.<br/>
+    <strong>MSQ and NAT questions carry NO negative marking</strong> — attempt them all!</p>
+  </div>
+
+  <div class="ms-rule">
+    <h3><span class="badge badge-orange">0</span> Unattempted Questions</h3>
+    <p>Leaving a question blank gives <strong>0 marks</strong>. No penalty. Skipping a difficult MCQ is safer than guessing wrong.</p>
+  </div>
+
+  <div class="card" style="margin-top:1rem;">
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:1rem;">Complete Marking Table</h3>
+    <table>
+      <tr><th>Question Type</th><th>Marks</th><th>Correct</th><th>Wrong</th><th>Unattempted</th></tr>
+      <tr><td>MCQ — 1 mark</td><td>1</td><td><span class="badge badge-green">+1</span></td><td><span class="badge badge-red">−⅓</span></td><td>0</td></tr>
+      <tr><td>MCQ — 2 marks</td><td>2</td><td><span class="badge badge-green">+2</span></td><td><span class="badge badge-red">−⅔</span></td><td>0</td></tr>
+      <tr><td>MSQ — 1 mark</td><td>1</td><td><span class="badge badge-green">+1</span></td><td>0</td><td>0</td></tr>
+      <tr><td>MSQ — 2 marks</td><td>2</td><td><span class="badge badge-green">+2</span></td><td>0</td><td>0</td></tr>
+      <tr><td>NAT — 1 mark</td><td>1</td><td><span class="badge badge-green">+1</span></td><td>0</td><td>0</td></tr>
+      <tr><td>NAT — 2 marks</td><td>2</td><td><span class="badge badge-green">+2</span></td><td>0</td><td>0</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:1rem; background:#fffbeb; border-left:4px solid var(--orange);">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:0.5rem;color:var(--orange);">💡 Strategy Tips</h3>
+    <ul style="font-size:14px;color:#374151;padding-left:1.25rem;line-height:2;">
+      <li>Attempt all NAT and MSQ — no risk of losing marks.</li>
+      <li>For MCQs, skip if you can't eliminate at least 2 options.</li>
+      <li>If you can narrow to 2 options in a 1-mark MCQ, the expected value is +⅓ — worth attempting.</li>
+      <li>Start with subjects you're strongest in to build momentum.</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+
+<!-- ══════════════════════════════
+     PAGE: SUBJECT SELECTION
+══════════════════════════════ -->
+<div id="page-subjects" class="page">
+<div class="container">
+  <div class="section-title">🎯 Subject Selection</div>
+  <div class="section-sub">Select the subjects you want to focus on and get a personalised weekly study plan.</div>
+
+  <div class="subject-grid" id="subject-picker"></div>
+  <button class="generate-btn" onclick="generatePlan()">Generate My Study Plan →</button>
+
+  <div class="study-plan" id="study-plan-output">
+    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;margin-top:1.5rem;">📅 Your Personalised Study Plan</h3>
+    <div id="plan-weeks"></div>
+  </div>
+</div>
+</div>
+
+
+<!-- ══════════════════════════════
+     PAGE: NOTES
+══════════════════════════════ -->
+<div id="page-notes" class="page">
+<div class="container">
+  <div class="section-title">📝 My Notes</div>
+  <div class="section-sub">Write and save notes for each subject. Download as PDF anytime.</div>
+
+  <div class="notes-subjects" id="notes-subjects"></div>
+
+  <div class="notes-area">
+    <div class="notes-header">
+      <div class="notes-title-area">
+        <input type="text" id="note-title" placeholder="Note title…" maxlength="80"/>
+      </div>
+      <div class="notes-actions">
+        <span class="save-msg" id="save-msg">✓ Saved!</span>
+        <button class="notes-btn" onclick="saveNote()">Save</button>
+        <button class="notes-btn primary" onclick="downloadPDF()">⬇ Download PDF</button>
+        <button class="notes-btn" onclick="clearNote()">Clear</button>
+      </div>
+    </div>
+    <textarea id="note-content" placeholder="Start typing your notes here…&#10;&#10;Tip: Use [Section Name] to organise your notes."></textarea>
+  </div>
+
+  <div class="saved-notes">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:0.75rem;color:var(--text-muted);">SAVED NOTES</h3>
+    <div id="notes-list"></div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════
+     SCRIPTS
+══════════════════════════════ -->
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+
+const SUBJECTS = [
+  {
+    id:'engmath', name:'Engineering Mathematics', icon:'🔢', color:'#1a73e8', bg:'#e8f0fe',
+    marks:'~15%',
+    topics:[
+      'Linear Algebra: matrix theory, eigenvalues, eigenvectors',
+      'Calculus: mean value theorems, maxima/minima, partial derivatives',
+      'Complex Variables: Cauchy\'s integral theorem, Taylor & Laurent series',
+      'Probability & Statistics: random variables, PDFs, Bayes theorem',
+      'Differential Equations: first and second order ODEs',
+      'Transform Theory: Laplace, Fourier, Z-transforms',
+      'Numerical Methods: root finding, numerical integration'
+    ]
+  },
+  {
+    id:'networks', name:'Network Theory', icon:'🔌', color:'#188038', bg:'#e6f4ea',
+    marks:'~8%',
+    topics:[
+      'Circuit elements: KVL, KCL, mesh and node analysis',
+      'Network theorems: Thevenin, Norton, Superposition, Maximum Power Transfer',
+      'Transient and steady-state analysis of RLC circuits',
+      'Resonance: series and parallel resonant circuits',
+      'Two-port networks: Z, Y, ABCD, h-parameters',
+      'Graph theory and network topology',
+      'Signals in networks: sinusoidal steady-state analysis'
+    ]
+  },
+  {
+    id:'edevices', name:'Electronic Devices', icon:'⚡', color:'#6200ea', bg:'#ede7f6',
+    marks:'~8%',
+    topics:[
+      'Semiconductor physics: carrier concentration, mobility, drift/diffusion',
+      'p-n junction: diode equation, breakdown (Zener, avalanche)',
+      'BJT: active, saturation, cutoff regions; small-signal model',
+      'MOSFET: NMOS, PMOS; strong inversion; short-channel effects',
+      'JFET and MESFET characteristics',
+      'Optoelectronic devices: LED, photodiode, solar cell',
+      'IC fabrication: oxidation, diffusion, ion implantation, photolithography'
+    ]
+  },
+  {
+    id:'analog', name:'Analog Electronics', icon:'📡', color:'#ea8600', bg:'#fef3e2',
+    marks:'~12%',
+    topics:[
+      'Diode circuits: rectifiers, clippers, clampers, Zener regulation',
+      'BJT biasing and small-signal amplifiers (CE, CB, CC)',
+      'MOSFET amplifiers and biasing',
+      'Feedback amplifiers: types of feedback, stability',
+      'Op-Amp circuits: inverting/non-inverting, differentiator, integrator',
+      'Active filters: Butterworth, Chebyshev using op-amps',
+      'Oscillators: Barkhausen criterion, RC, LC, crystal oscillators',
+      'Voltage regulators: linear and switching'
+    ]
+  },
+  {
+    id:'digital', name:'Digital Electronics', icon:'💻', color:'#007b5e', bg:'#e0f2f1',
+    marks:'~10%',
+    topics:[
+      'Number systems: binary, octal, hexadecimal; conversions',
+      'Boolean algebra: minimisation using K-map, Quine-McCluskey',
+      'Logic gates and universal gates (NAND, NOR)',
+      'Combinational circuits: adders, subtractors, multiplexers, decoders',
+      'Sequential circuits: flip-flops (SR, JK, D, T), latches',
+      'Counters and registers: synchronous and asynchronous',
+      'A/D and D/A converters: types and specifications',
+      'Semiconductor memories: SRAM, DRAM, ROM, Flash'
+    ]
+  },
+  {
+    id:'signals', name:'Signals & Systems', icon:'📶', color:'#c2185b', bg:'#fce4ec',
+    marks:'~10%',
+    topics:[
+      'Continuous-time signals: classification, energy, power',
+      'LTI systems: impulse response, convolution integral',
+      'Fourier series: trigonometric and exponential forms',
+      'Fourier Transform: properties, Parseval\'s theorem',
+      'Laplace Transform: ROC, inverse Laplace, system analysis',
+      'Discrete-time signals and systems, Z-transform',
+      'DTFT and DFT; FFT algorithm',
+      'Sampling theorem, aliasing, reconstruction'
+    ]
+  },
+  {
+    id:'control', name:'Control Systems', icon:'🎛️', color:'#0277bd', bg:'#e1f5fe',
+    marks:'~9%',
+    topics:[
+      'Block diagrams and signal flow graphs; Mason\'s gain formula',
+      'Time response: first and second-order systems, transient specs',
+      'Steady-state error and error constants',
+      'Routh-Hurwitz stability criterion',
+      'Root locus: construction rules, closed-loop pole analysis',
+      'Frequency response: Bode plot, Nyquist criterion, gain/phase margin',
+      'PID controllers: proportional, integral, derivative actions',
+      'State-space representation: controllability, observability'
+    ]
+  },
+  {
+    id:'communication', name:'Communications', icon:'📻', color:'#ad1457', bg:'#fce4ec',
+    marks:'~12%',
+    topics:[
+      'Analog modulation: AM (DSB-FC, DSB-SC, SSB, VSB), FM, PM',
+      'Demodulation techniques and envelope detector',
+      'Noise in analog communication systems',
+      'Pulse modulation: PAM, PWM, PPM, PCM, DPCM, Delta Modulation',
+      'Digital modulation: ASK, FSK, PSK, QPSK, QAM',
+      'Matched filter, correlator, BER calculation',
+      'Information theory: entropy, channel capacity, Shannon theorem',
+      'Error detection and correction: Hamming, cyclic codes'
+    ]
+  },
+  {
+    id:'emwaves', name:'Electromagnetics', icon:'🌊', color:'#00695c', bg:'#e0f2f1',
+    marks:'~9%',
+    topics:[
+      'Vector calculus: gradient, divergence, curl; Gauss, Stokes theorems',
+      'Maxwell\'s equations in differential and integral form',
+      'Wave propagation in lossy and lossless media',
+      'Reflection and transmission at boundaries',
+      'Rectangular waveguides: TE and TM modes, cutoff frequency',
+      'Transmission lines: telegrapher\'s equations, Smith chart',
+      'Antennas: radiation pattern, directivity, gain, effective aperture',
+      'Dipole, monopole, aperture, and array antennas'
+    ]
+  },
+  {
+    id:'micro', name:'Microprocessors', icon:'🖥️', color:'#4a148c', bg:'#f3e5f5',
+    marks:'~7%',
+    topics:[
+      '8085 architecture: registers, flags, bus organisation',
+      '8085 instruction set: data transfer, arithmetic, logical, branch',
+      '8085 programming: loops, subroutines, interrupts',
+      '8086 architecture and real-mode memory addressing',
+      'Memory interfacing with 8085/8086',
+      'Peripheral interfacing: 8255 PPI, 8253 timer, 8259 PIC',
+      'Basics of 8051 microcontroller and embedded systems',
+      'Introduction to RISC vs CISC architectures'
+    ]
+  }
+];
+
+const QUOTES = [
+  { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
+  { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+  { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+  { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius" },
+  { text: "Push yourself, because no one else is going to do it for you.", author: "Unknown" },
+  { text: "Great things never come from comfort zones.", author: "Unknown" },
+  { text: "Dream it. Believe it. Build it.", author: "Unknown" },
+  { text: "Your limitation — it's only your imagination.", author: "Unknown" },
+];
+
+let quoteIndex = 0;
+function nextQuote() {
+  quoteIndex = (quoteIndex + 1) % QUOTES.length;
+  document.getElementById('quote-text').textContent = '"' + QUOTES[quoteIndex].text + '"';
+  document.getElementById('quote-author').textContent = '— ' + QUOTES[quoteIndex].author;
+}
+nextQuote(); quoteIndex = 0;
+document.getElementById('quote-text').textContent = '"' + QUOTES[0].text + '"';
+document.getElementById('quote-author').textContent = '— ' + QUOTES[0].author;
+
+// ── NAVIGATION ──────────────────────────────────────────────────────
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  const labels = ['home','syllabus','pattern','marking','subjects','notes'];
+  btns[labels.indexOf(id)]?.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'pattern') renderChart();
+}
+
+// ── COUNTDOWN ────────────────────────────────────────────────────────
+
+function updateCountdown() {
+  const target = new Date('2026-02-07T09:30:00+05:30'); // GATE 2026 approx date
+  const now = new Date();
+  const diff = target - now;
+  if (diff <= 0) { document.getElementById('countdown-card').style.display = 'none'; return; }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cd-days').textContent = d;
+  document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-mins').textContent = String(m).padStart(2,'0');
+  document.getElementById('cd-secs').textContent = String(s).padStart(2,'0');
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ── SYLLABUS ─────────────────────────────────────────────────────────
+
+function renderSyllabus() {
+  const list = document.getElementById('syllabus-list');
+  list.innerHTML = SUBJECTS.map(s => `
+    <div class="subject-card" id="scard-${s.id}">
+      <div class="subject-header" onclick="toggleSubject('${s.id}')">
+        <div class="subj-left">
+          <div class="subj-icon" style="background:${s.bg}">${s.icon}</div>
+          <div>
+            <div class="subj-name">${s.name}</div>
+            <div class="subj-count">${s.topics.length} topics · Weightage ${s.marks}</div>
+          </div>
+        </div>
+        <span class="subj-chevron">▾</span>
+      </div>
+      <div class="subject-body">
+        <ul class="topic-list">
+          ${s.topics.map(t => `<li><span class="topic-dot" style="background:${s.color}"></span>${t}</li>`).join('')}
+        </ul>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleSubject(id) {
+  document.getElementById('scard-' + id).classList.toggle('open');
+}
+
+renderSyllabus();
+
+// ── CHART ────────────────────────────────────────────────────────────
+
+let chartInstance = null;
+function renderChart() {
+  if (chartInstance) return;
+  const ctx = document.getElementById('patternChart');
+  if (!ctx) return;
+  chartInstance = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['MCQ (~36)', 'NAT (~20)', 'MSQ (~9)'],
+      datasets: [{
+        data: [36, 20, 9],
+        backgroundColor: ['#1a73e8', '#34a853', '#fbbc04'],
+        borderWidth: 2,
+        borderColor: '#ffffff',
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.label}: ${ctx.raw} questions`
+          }
+        }
+      },
+      cutout: '60%'
+    }
+  });
+}
+
+// ── SUBJECT SELECTION ────────────────────────────────────────────────
+
+const selectedSubjects = new Set();
+
+function renderPicker() {
+  const el = document.getElementById('subject-picker');
+  el.innerHTML = SUBJECTS.map(s => `
+    <div class="subj-select-card" id="ss-${s.id}" onclick="toggleSelect('${s.id}')">
+      <div class="ss-icon">${s.icon}</div>
+      <div class="ss-name">${s.name}</div>
+      <div class="ss-marks">Weightage: ${s.marks}</div>
+    </div>
+  `).join('');
+}
+
+function toggleSelect(id) {
+  if (selectedSubjects.has(id)) selectedSubjects.delete(id);
+  else selectedSubjects.add(id);
+  document.getElementById('ss-' + id).classList.toggle('selected');
+}
+
+function generatePlan() {
+  if (selectedSubjects.size === 0) {
+    alert('Please select at least one subject.');
+    return;
+  }
+  const sel = SUBJECTS.filter(s => selectedSubjects.has(s.id));
+  const totalTopics = sel.reduce((a, s) => a + s.topics.length, 0);
+  const weeksNeeded = Math.ceil(totalTopics / 7);
+  let html = '';
+  let topicIdx = 0;
+  const allTopics = sel.flatMap(s => s.topics.map(t => ({ subject: s.name, topic: t, icon: s.icon })));
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  for (let w = 0; w < Math.min(weeksNeeded, 8); w++) {
+    const weekTopics = allTopics.slice(w * 7, w * 7 + 7);
+    if (!weekTopics.length) break;
+    html += `<div class="plan-week">
+      <div class="plan-week-title">Week ${w + 1}</div>
+      ${weekTopics.map((t, i) => `
+        <div class="plan-day">
+          <strong>${days[i]}</strong>
+          <span>${t.icon} <strong style="font-weight:600;font-size:13px">${t.subject}</strong> — ${t.topic}</span>
+        </div>
+      `).join('')}
+    </div>`;
+  }
+  if (allTopics.length > 56) {
+    html += `<div class="card" style="background:#fff9e6;border-left:3px solid var(--orange);">
+      <p style="font-size:14px;color:#374151;">+ ${allTopics.length - 56} more topics scheduled in weeks 9–${weeksNeeded}. Consider focusing on fewer subjects for deeper revision.</p>
+    </div>`;
+  }
+  document.getElementById('plan-weeks').innerHTML = html;
+  document.getElementById('study-plan-output').classList.add('visible');
+  document.getElementById('study-plan-output').scrollIntoView({ behavior: 'smooth' });
+}
+
+renderPicker();
+
+// ── NOTES ────────────────────────────────────────────────────────────
+
+let currentNoteSubject = SUBJECTS[0].name;
+const NOTES_KEY = 'gate_entc_notes_v1';
+
+function getNotes() {
+  try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); } catch { return []; }
+}
+function saveNotes(arr) {
+  try { localStorage.setItem(NOTES_KEY, JSON.stringify(arr)); } catch {}
+}
+
+function renderNoteSubjects() {
+  const el = document.getElementById('notes-subjects');
+  el.innerHTML = SUBJECTS.map(s => `
+    <button class="note-subj-btn${s.name === currentNoteSubject ? ' active' : ''}" onclick="selectNoteSubject('${s.name}')">
+      ${s.icon} ${s.name.split(' ')[0]}
+    </button>
+  `).join('');
+}
+
+function selectNoteSubject(name) {
+  currentNoteSubject = name;
+  renderNoteSubjects();
+  document.getElementById('note-title').value = '';
+  document.getElementById('note-content').value = '';
+}
+
+function saveNote() {
+  const title = document.getElementById('note-title').value.trim() || 'Untitled Note';
+  const content = document.getElementById('note-content').value.trim();
+  if (!content) { alert('Write something before saving!'); return; }
+  const notes = getNotes();
+  notes.unshift({
+    id: Date.now(),
+    subject: currentNoteSubject,
+    title,
+    content,
+    date: new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })
+  });
+  saveNotes(notes);
+  renderNotesList();
+  const msg = document.getElementById('save-msg');
+  msg.style.display = 'inline';
+  setTimeout(() => msg.style.display = 'none', 2000);
+}
+
+function clearNote() {
+  document.getElementById('note-title').value = '';
+  document.getElementById('note-content').value = '';
+}
+
+function loadNote(id) {
+  const note = getNotes().find(n => n.id === id);
+  if (!note) return;
+  currentNoteSubject = note.subject;
+  document.getElementById('note-title').value = note.title;
+  document.getElementById('note-content').value = note.content;
+  renderNoteSubjects();
+  window.scrollTo({ top: 300, behavior: 'smooth' });
+}
+
+function deleteNote(id) {
+  if (!confirm('Delete this note?')) return;
+  saveNotes(getNotes().filter(n => n.id !== id));
+  renderNotesList();
+}
+
+function renderNotesList() {
+  const el = document.getElementById('notes-list');
+  const notes = getNotes();
+  if (!notes.length) {
+    el.innerHTML = '<p style="font-size:14px;color:var(--text-muted);text-align:center;padding:1rem;">No saved notes yet. Write something above and hit Save.</p>';
+    return;
+  }
+  el.innerHTML = notes.map(n => `
+    <div class="saved-note-item">
+      <div>
+        <h4>${n.title}</h4>
+        <p>${n.subject} · ${n.date} · ${n.content.length} chars</p>
+      </div>
+      <div class="note-actions">
+        <button class="note-icon-btn" onclick="loadNote(${n.id})" title="Load">✏️</button>
+        <button class="note-icon-btn del" onclick="deleteNote(${n.id})" title="Delete">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function downloadPDF() {
+  const title = document.getElementById('note-title').value.trim() || 'GATE Note';
+  const content = document.getElementById('note-content').value.trim();
+  if (!content) { alert('Nothing to download!'); return; }
+
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>${title}</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:40px;max-width:720px;margin:0 auto;color:#1f2937;line-height:1.7}
+    h1{font-size:1.4rem;color:#1a73e8;border-bottom:2px solid #1a73e8;padding-bottom:8px;margin-bottom:6px}
+    .meta{font-size:12px;color:#6b7280;margin-bottom:24px}
+    pre{white-space:pre-wrap;font-family:inherit;font-size:14px}
+    @media print{body{padding:20px}}
+  </style></head>
+  <body>
+    <h1>${title}</h1>
+    <div class="meta">Subject: ${currentNoteSubject} · GATE ENTC Prep · ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})}</div>
+    <pre>${content.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+    <script>window.onload=()=>{window.print();}<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+renderNoteSubjects();
+renderNotesList();
+</script>
+</body>
+</html>
